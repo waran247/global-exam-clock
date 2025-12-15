@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>The Global Exam Clock - Blue/White Theme</title>
+    <style>
+        /* Main Background: Light Grey/White */
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            margin: 0;
+            background-color: #F0F0F0; /* Light Grey background */
+            font-family: 'Arial', sans-serif;
+            color: #102A43; /* Dark Navy Blue text for high contrast */
+            transition: background-color 0.5s ease; 
+        }
+        
+        /* Full-screen specific style: ensures a completely white backdrop */
+        body:fullscreen {
+            background-color: #ffffff;
+        }
+
+        /* Inner Container: Clean White Background */
+        .container {
+            text-align: center;
+            padding: 25px;
+            border-radius: 10px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2); /* Soft shadow */
+            width: 95%;
+            max-width: 1000px;
+            background-color: #ffffff; /* White background for content */
+            transition: all 0.5s ease;
+        }
+
+        /* Grouping for the Clocks */
+        .clock-selection-group {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .clock-selector {
+            padding: 10px;
+            border: 2px solid #007bff; /* Blue border for inner boxes */
+            border-radius: 8px;
+            background-color: #F8F9FA; /* Very light grey box for selectors */
+        }
+        
+        /* --- DIGITAL CLOCK STYLES (Electric Blue) --- */
+        #digital-clock {
+            font-size: 6vw; 
+            font-weight: bold;
+            letter-spacing: 5px;
+            margin-bottom: 10px;
+            color: #007bff; /* Electric Blue */
+            text-shadow: 0 0 10px rgba(0, 123, 255, 0.3);
+            transition: font-size 0.5s ease;
+        }
+
+        /* Style adjustments when in full screen mode */
+        body:fullscreen #digital-clock {
+            font-size: 15vw;
+        }
+        body:fullscreen #timer-display {
+            font-size: 18vw;
+        }
+
+        /* Style for the AM/PM indicator */
+        #digital-clock span {
+            font-size: 0.5em; 
+            vertical-align: super;
+            margin-left: 10px;
+            letter-spacing: normal;
+        }
+
+        #timezone-display {
+            font-size: 1.5vw;
+            color: #6c757d; /* Medium grey */
+            margin-bottom: 30px;
+            transition: font-size 0.5s ease;
+        }
+        /* Hide configuration elements in full screen */
+        body:fullscreen #timezone-display,
+        body:fullscreen h2,
+        body:fullscreen h3,
+        body:fullscreen .clock-selection-group,
+        body:fullscreen .timer-controls,
+        body:fullscreen #fullscreen-button-group {
+            display: none !important;
+            visibility: hidden;
+            height: 0;
+            margin: 0;
+            padding: 0;
+        }
+
+
+        /* --- TIMER STYLES (Deep Scarlet Red) --- */
+        h2, h3 {
+            color: #102A43; /* Dark Navy Blue for headings */
+            margin-bottom: 8px;
+        }
+        
+        #timer-display {
+            font-size: 6vw;
+            font-weight: bold;
+            color: #C41E3A; /* Deep Scarlet Red */
+            margin-bottom: 20px;
+            text-shadow: 0 0 10px rgba(196, 30, 58, 0.3);
+        }
+        
+        .timer-controls, #fullscreen-button-group {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            margin-top: 20px;
+        }
+
+        .timer-controls input[type="number"], .clock-selection-group select {
+            padding: 10px;
+            font-size: 1em;
+            text-align: center;
+            border: 2px solid #007bff;
+            border-radius: 5px;
+            background-color: #ffffff;
+            color: #102A43;
+            width: 100%;
+            box-sizing: border-box;
+        }
+        
+        .timer-controls input[type="number"] {
+            width: 80px;
+            font-size: 1.2em;
+        }
+
+        .timer-controls button, #fullscreen-button-group button {
+            padding: 10px 20px;
+            font-size: 1.2em;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            transition: background-color 0.3s ease;
+            font-weight: bold;
+            color: white;
+        }
+
+        #start-timer { background-color: #28a745; } /* Green Start */
+        #start-timer:hover { background-color: #218838; }
+
+        #reset-timer { background-color: #6c757d; } /* Medium Gray Reset */
+        #reset-timer:hover { background-color: #5a6268; }
+        
+        #toggle-fullscreen { 
+            background-color: #007bff; /* Electric Blue Full Screen */
+        }
+        #toggle-fullscreen:hover { 
+            background-color: #0069d9; 
+        }
+
+        .input-group.hidden { display: none; }
+    </style>
+</head>
+<body>
+
+    <div class="container" id="clock-container">
+        
+        <div class="clock-selection-group">
+            
+            <div class="clock-selector">
+                <h3>US Time Zones</h3>
+                <select id="us-timezone-select">
+                    <option value="" selected>-- Local Time (Default) --</option>
+                    <option value="America/New_York">Eastern Time (EST/EDT)</option>
+                    <option value="America/Chicago">Central Time (CST/CDT)</option>
+                    <option value="America/Denver">Mountain Time (MST/MDT)</option>
+                    <option value="America/Los_Angeles">Pacific Time (PST/PDT)</option>
+                    <option value="America/Anchorage">Alaska Time</option>
+                    <option value="America/Honolulu">Hawaii-Aleutian Time</option>
+                </select>
+            </div>
+
+            <div class="clock-selector">
+                <h3>Europe</h3>
+                <select id="europe-timezone-select">
+                    <option value="">-- Select Zone --</option>
+                    <option value="Europe/London">UK (GMT/BST)</option>
+                    <option value="Europe/Paris">France/Germany (CET/CEST)</option>
+                    <option value="Europe/Moscow">Moscow (MSK)</option>
+                    <option value="Europe/Istanbul">Turkey</option>
+                </select>
+            </div>
+            
+            <div class="clock-selector">
+                <h3>Asia / Oceania</h3>
+                <select id="asia-timezone-select">
+                    <option value="">-- Select Zone --</option>
+                    <option value="Asia/Tokyo">Tokyo (JST)</option>
+                    <option value="Asia/Shanghai">Beijing/Shanghai (CST)</option>
+                    <option value="Asia/Kolkata">India (IST)</option>
+                    <option value="Australia/Sydney">Sydney (AEST/AEDT)</option>
+                    <option value="Asia/Dubai">Dubai</option>
+                </select>
+            </div>
+            
+            <div class="clock-selector">
+                <h3>Other Regions</h3>
+                <select id="other-timezone-select">
+                    <option value="">-- Select Zone --</option>
+                    <option value="America/Sao_Paulo">Brazil (São Paulo)</option>
+                    <option value="Africa/Johannesburg">South Africa</option>
+                    <option value="America/Mexico_City">Mexico City</option>
+                    <option value="Africa/Cairo">Egypt</option>
+                </select>
+            </div>
+
+        </div>
+
+        <h2>CURRENT TIME</h2>
+        <div id="digital-clock">00:00:00</div>
+        <div id="timezone-display">Time Zone: Local Time</div>
+
+        <h2>EXAM REMAINING TIME</h2>
+        <div id="timer-display">00:00:00</div>
+        
+        <div class="timer-controls">
+            <div class="input-group" id="timer-inputs">
+                <input type="number" id="input-hours" placeholder="Hours" min="0" value="1">
+                <input type="number" id="input-minutes" placeholder="Minutes" min="0" max="59" value="30">
+                <input type="number" id="input-seconds" placeholder="Seconds" min="0" max="59" value="0">
+            </div>
+            <button id="start-timer">Start Timer</button>
+            <button id="reset-timer">Reset Timer</button>
+        </div>
+        
+        <div id="fullscreen-button-group">
+             <button id="toggle-fullscreen">Toggle Full Screen View</button>
+        </div>
+    </div>
+
+    <script>
+        const usTimezoneSelect = document.getElementById('us-timezone-select');
+        const europeTimezoneSelect = document.getElementById('europe-timezone-select');
+        const asiaTimezoneSelect = document.getElementById('asia-timezone-select');
+        const otherTimezoneSelect = document.getElementById('other-timezone-select');
+        const timezoneDisplay = document.getElementById('timezone-display');
+        const toggleFullscreenButton = document.getElementById('toggle-fullscreen');
+        const clockContainer = document.getElementById('clock-container');
+        
+        const allIntlSelects = [europeTimezoneSelect, asiaTimezoneSelect, otherTimezoneSelect];
+
+        let selectedTimeZone = null;
+
+        // --- 1. DIGITAL CLOCK LOGIC (12-HOUR FORMAT with Time Zone) ---
+        function updateClock() {
+            const now = new Date();
+            const clockElement = document.getElementById('digital-clock');
+            
+            const options = {
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit',
+                hour12: true,
+                timeZone: selectedTimeZone || undefined,
+            };
+            
+            let formattedTime = new Intl.DateTimeFormat('en-US', options).format(now);
+            
+            const timeParts = formattedTime.split(' ');
+            const time = timeParts[0];
+            const ampm = timeParts[1];
+
+            const tzOptions = { timeZoneName: 'short', timeZone: selectedTimeZone || undefined };
+            let tzName;
+            
+            try {
+                tzName = new Intl.DateTimeFormat('en-US', tzOptions).format(now).split(' ')[1] || 'Local Time';
+            } catch (e) {
+                 tzName = selectedTimeZone ? selectedTimeZone.split('/').pop().replace('_', ' ') : 'Local Time';
+            }
+            
+            clockElement.innerHTML = `${time} <span>${ampm}</span>`;
+            timezoneDisplay.textContent = `Time Zone: ${tzName}`;
+        }
+
+        // --- Time Zone Selector Logic ---
+        function handleTimeZoneChange(selectedElement) {
+            let activeSelects;
+
+            if (selectedElement === usTimezoneSelect) {
+                selectedTimeZone = usTimezoneSelect.value || null;
+                activeSelects = allIntlSelects;
+            } else {
+                selectedTimeZone = selectedElement.value || null;
+                usTimezoneSelect.value = "";
+                
+                activeSelects = allIntlSelects.filter(s => s !== selectedElement);
+            }
+            
+            activeSelects.forEach(s => s.value = "");
+            
+            if (selectedTimeZone === "") {
+                selectedTimeZone = null;
+            }
+
+            if (!selectedTimeZone) {
+                selectedTimeZone = null;
+            }
+
+            updateClock();
+        }
+
+        usTimezoneSelect.addEventListener('change', () => handleTimeZoneChange(usTimezoneSelect));
+        europeTimezoneSelect.addEventListener('change', () => handleTimeZoneChange(europeTimezoneSelect));
+        asiaTimezoneSelect.addEventListener('change', () => handleTimeZoneChange(asiaTimezoneSelect));
+        otherTimezoneSelect.addEventListener('change', () => handleTimeZoneChange(otherTimezoneSelect));
+
+        setInterval(updateClock, 1000);
+        updateClock();
+
+
+        // --- 3. FULL SCREEN LOGIC ---
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    alert(`Error attempting to enable full-screen mode: ${err.message}`);
+                });
+            } else {
+                document.exitFullscreen();
+            }
+        }
+
+        toggleFullscreenButton.addEventListener('click', toggleFullscreen);
+
+        // --- 2. COUNTDOWN TIMER LOGIC ---
+        const timerDisplay = document.getElementById('timer-display');
+        const startButton = document.getElementById('start-timer');
+        const resetButton = document.getElementById('reset-timer');
+        const inputHours = document.getElementById('input-hours');
+        const inputMinutes = document.getElementById('input-minutes');
+        const inputSeconds = document.getElementById('input-seconds');
+        const timerInputs = document.getElementById('timer-inputs');
+
+        let totalSeconds = 0;
+        let timerInterval = null;
+
+        function formatTime(secs) {
+            const h = String(Math.floor(secs / 3600)).padStart(2, '0');
+            const m = String(Math.floor((secs % 3600) / 60)).padStart(2, '0');
+            const s = String(secs % 60).padStart(2, '0');
+            return `${h}:${m}:${s}`;
+        }
+
+        function startTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+            }
+
+            const h = parseInt(inputHours.value) || 0;
+            const m = parseInt(inputMinutes.value) || 0;
+            const s = parseInt(inputSeconds.value) || 0;
+            
+            totalSeconds = (h * 3600) + (m * 60) + s;
+
+            if (totalSeconds <= 0) {
+                alert('Please enter a valid time (greater than 0).');
+                return;
+            }
+
+            startButton.textContent = 'Pause Timer';
+            timerInputs.classList.add('hidden');
+            
+            timerInterval = setInterval(() => {
+                if (totalSeconds <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = "TIME IS UP!";
+                    timerDisplay.style.color = "#C41E3A"; 
+                    startButton.textContent = 'Start Timer'; 
+                    timerInputs.classList.remove('hidden'); 
+                    alert('Exam Time is Up!');
+                    return;
+                }
+                
+                totalSeconds--;
+                timerDisplay.textContent = formatTime(totalSeconds);
+                
+                if (totalSeconds <= 300 && totalSeconds > 0) {
+                    timerDisplay.style.color = "#FFC107"; // Yellow warning
+                } else if (totalSeconds > 300) {
+                    timerDisplay.style.color = "#C41E3A"; // Red
+                }
+
+            }, 1000);
+        }
+        
+        function pauseTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            startButton.textContent = 'Resume Timer';
+        }
+
+        function resetTimer() {
+            clearInterval(timerInterval);
+            timerInterval = null;
+            totalSeconds = 0;
+            timerDisplay.textContent = "00:00:00";
+            timerDisplay.style.color = "#C41E3A"; 
+            startButton.textContent = 'Start Timer';
+            timerInputs.classList.remove('hidden'); 
+
+            inputHours.value = 1;
+            inputMinutes.value = 30;
+            inputSeconds.value = 0;
+        }
+
+        startButton.addEventListener('click', () => {
+            if (timerInterval) {
+                pauseTimer();
+            } else {
+                startTimer();
+            }
+        });
+
+        resetButton.addEventListener('click', resetTimer);
+
+        resetTimer(); 
+    </script>
+</body>
+</html>
